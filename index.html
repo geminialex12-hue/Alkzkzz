@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Сеанс — онлайн-кинотеатр</title>
+<meta name="claude:search" content="Онлайн-кинотеатр «Сеанс» с открытыми фильмами Blender, видеоплеером и каталогом TMDB по ключу. Есть большой сменяющийся баннер, ленты, каталог с поиском и жанрами, страница фильма, избранное и смена темы.">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--fg:#fff;--mute:#999;--s:#151515;--line:#ffffff1c;box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{color-scheme:light;--bg:#fff;--fg:#000;--mute:#666;--s:#f0f0f0;--line:#0000001a}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 Manrope,system-ui,sans-serif;padding-bottom:40px}
+a{color:inherit;text-decoration:none}svg{display:block}
+h1,h2{line-height:1.08;letter-spacing:-.03em;font-weight:800}h2{font-size:22px;margin-bottom:14px}
+button,input{font:inherit;color:inherit;border:0;background:none}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+header{position:fixed;inset:0 0 auto;z-index:5;display:flex;align-items:center;gap:8px;height:calc(68px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 5% 0;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(20px);transition:background .4s}
+.logo{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;letter-spacing:-.04em;margin-right:auto}
+.ic{width:42px;height:42px;display:grid;place-items:center;border-radius:50%}.ic:hover{background:#8884}
+.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+nav{position:fixed;z-index:6;top:env(safe-area-inset-top,0px);left:calc(5% + 140px);height:68px;display:flex;align-items:center;gap:26px}
+nav a{display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:600;opacity:.6;transition:opacity .2s}nav a:hover,nav a.on{opacity:1}nav .i{display:none}
+.over header{background:linear-gradient(#000b,transparent);backdrop-filter:none}.over header,.over nav{color:#fff}
+.hero{position:relative;height:88vh;min-height:540px;max-height:760px;overflow:hidden;background:#000;color:#fff}
+.slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity 1.2s,visibility 1.2s}.slide.on{opacity:1;visibility:visible}
+.slide>svg{width:100%;height:100%}.slide.on>svg{animation:zoom 8s ease-out both}
+.slide::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#000 2%,transparent 60%),linear-gradient(90deg,#000a,transparent 60%)}
+.info{position:absolute;z-index:1;left:5%;right:5%;bottom:64px;max-width:540px}
+.info h1{font-size:clamp(38px,7vw,76px)}.info p{margin:14px 0 22px;color:#ccc}
+.on .info>*{animation:up .9s .2s both}.on .info p{animation-delay:.35s}.on .info div{animation-delay:.5s}
+.info div,.acts{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:50px;padding:0 28px;border-radius:12px;font-weight:800;background:#fff;color:#000;transition:transform .2s,background .2s}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.97)}.ghost{background:#ffffff26;color:#fff;backdrop-filter:blur(12px)}
+.bars{position:absolute;z-index:2;left:5%;bottom:26px;display:flex;gap:8px}.bars button{width:44px;height:3px;background:#fff4}
+.bars i{display:block;height:100%;width:0;background:#fff}.bars .on i{animation:fill 7s linear forwards}
+section.row{padding:30px 5% 0}
+.rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:6px 0}
+.card{flex:0 0 clamp(140px,16vw,200px);scroll-snap-align:start}
+.pic{position:relative;aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:#111;color:#fff;box-shadow:inset 0 0 0 1px #fff2}
+.pic svg{width:100%;height:100%;transition:transform .7s}.card:hover .pic svg{transform:scale(1.09)}
+.pic img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .7s}.card:hover .pic img{transform:scale(1.09)}
+.pic::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 50%,#000d);box-shadow:inset 0 0 0 1px #ffffff26;border-radius:14px}
+.pic b{position:absolute;z-index:1;left:12px;right:12px;bottom:10px;font-size:17px;line-height:1.2}
+.card small{display:block;margin-top:8px;color:var(--mute)}
+.top{counter-reset:n}.top .card{display:flex;flex-wrap:wrap;align-items:flex-end;flex-basis:clamp(190px,20vw,250px)}
+.top .card::before{counter-increment:n;content:counter(n);width:28%;font-size:64px;font-weight:800;line-height:1;margin-bottom:30px;color:transparent;-webkit-text-stroke:1.5px var(--fg)}
+.top .pic{width:72%}.top small{width:100%;padding-left:28%}
+.page{padding:calc(96px + env(safe-area-inset-top,0px)) 5% 0}.page h1{font-size:40px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:20px 12px}
+.search{width:100%;height:52px;border-radius:14px;background:var(--s);padding:0 18px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 20px}
+.chip{white-space:nowrap;padding:8px 18px;border-radius:99px;background:var(--s);font-weight:600}.chip.on{background:var(--fg);color:var(--bg)}
+.line{padding:20px 0;border-bottom:1px solid var(--line)}.line .chip{margin:10px 8px 0 0}
+.rv{opacity:0;transform:translateY(40px);transition:opacity .8s,transform .8s}.rv.in{opacity:1;transform:none}
+.splash{position:fixed;inset:0;z-index:20;background:#000;color:#fff;display:grid;place-content:center;justify-items:center;gap:18px;font-size:30px;font-weight:800;pointer-events:none;animation:bye .6s 1.7s forwards}
+.splash path:first-child{stroke-dasharray:90;animation:draw 1s both}.splash span{animation:word 1.1s .4s both}
+@keyframes draw{from{stroke-dashoffset:90}}@keyframes word{from{opacity:0;letter-spacing:.5em}}@keyframes bye{to{opacity:0;visibility:hidden}}
+@keyframes zoom{from{transform:scale(1.15)}}@keyframes up{from{opacity:0;transform:translateY(34px)}}@keyframes fill{to{width:100%}}
+@media(max-width:760px){nav{top:auto;bottom:0;left:0;right:0;height:calc(66px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);justify-content:space-around;gap:0;background:var(--bg);border-top:1px solid var(--line);color:var(--fg)!important;font-size:11px}nav .i{display:block}body{padding-bottom:100px}.info .btn{flex:1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.splash{display:none}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="splash" aria-hidden="true"><svg width="96" height="96" viewBox="0 0 40 40"><path d="M31 9A15 15 0 1 0 31 31" fill="none" stroke="#fff" stroke-width="6"/><path d="M18 13l13 7-13 7z" fill="#fff"/></svg><span>сеанс</span></div>
+<header><a class="logo" href="#home"><svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true"><path d="M31 9A15 15 0 1 0 31 31" fill="none" stroke="currentColor" stroke-width="6"/><path d="M18 13l13 7-13 7z" fill="currentColor"/></svg>сеанс</a><a class="ic" href="#films" aria-label="Поиск"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg></a><button class="ic" data-theme-btn aria-label="Сменить тему"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 010 16z" fill="currentColor"/></svg></button></header>
+<nav id="nav"></nav>
+<main id="view"></main>
+<script>
+const F=[
+['Большой кролик','Фильм',2008,'CC BY 3.0','Мультфильм',5,'Огромный добродушный кролик отвечает на выходки трёх вредных грызунов.','Sacha Goedegebure','Blender Institute (лицензия CC BY 3.0)','https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4','Big Buck Bunny'],
+['Синтел','Фильм',2010,'CC BY 3.0','Фэнтези',4,'Девушка отправляется на поиски дракона, которого когда-то спасла.','Colin Levy','Blender Institute (лицензия CC BY 3.0)','https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4','Sintel'],
+['Стальные слёзы','Фильм',2012,'CC BY 3.0','Фантастика',2,'В Амстердаме группа учёных и бойцов пытается остановить роботов.','Ian Hubert','Blender Institute (лицензия CC BY 3.0)','https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4','Tears of Steel'],
+['Сон слонов','Фильм',2006,'CC BY 2.5','Фантастика',3,'Двое странников исследуют причудливую механическую машину.','Bassam Kurdali','Blender Institute (лицензия CC BY 2.5)','https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4','Elephants Dream']];
+const $=id=>document.getElementById(id);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let fav=load('fav',[]),uid=0,cur=0,genre='',query='';
+document.documentElement.dataset.theme=load('theme','dark');
+function art(i,box='0 0 400 600'){
+ const s=F[i][5],g='g'+uid++,glow=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r*3}" fill="url(#${g}r)"/><circle cx="${x}" cy="${y}" r="${r}" fill="#eee"/>`,land=d=>`<path d="${d}V900H-900z" fill="#050505"/>`;
+ const scene=[
+ glow(290,150,34)+'<path d="M200 262L-500 150V330z" fill="#fff" opacity=".14"/>'+land('M-900 480Q-200 390 200 445T1300 430')+'<path d="M181 447l11-180h16l11 180z" fill="#ddd"/><circle cx="200" cy="260" r="11" fill="#fff"/>',
+ `<circle cx="200" cy="260" r="300" fill="url(#${g}r)"/><circle cx="200" cy="260" r="125" fill="url(#${g}b)"/><ellipse cx="200" cy="260" rx="235" ry="48" fill="none" stroke="#fff" stroke-width="3" transform="rotate(-18 200 260)"/>`,
+ glow(280,180,55)+land('M-900 420H-40V330h70v60h50V250h80v130h50v-90h70v110h60V300h80v120H1300')+'<path d="M95 290h20M95 330h20M230 330h20M350 340h20M350 380h20" stroke="#fff" stroke-width="9"/>',
+ [170,135,100,65].map((w,n)=>`<path d="M${200-w} 600V${220+n*45}a${w} ${w} 0 01${w*2} 0V600z" fill="#fff" opacity="${.07+n*.05}"/>`).join('')+'<circle cx="200" cy="405" r="17" fill="#000"/><path d="M180 520l8-90h24l8 90z" fill="#000"/>',
+ glow(200,300,80)+land('M-900 350H1300')+[375,400,435,485].map((y,n)=>`<path d="M${130-n*30} ${y}h${140+n*60}" stroke="#fff" opacity="${.5-n*.1}" stroke-width="${3+n}"/>`).join(''),
+ glow(110,150,30)+'<path d="M-900 520L-60 300l90 90 180-220 140 190 80-70 370 230V900H-900z" fill="#777"/><path d="M210 170l-52 64 38-14 22 26 16-24 34 16z" fill="#fff"/>'+land('M-900 560L90 380l120 110 100-80 990 140')][s];
+ return `<svg viewBox="${box}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${g}" x2="0" y2="1"><stop stop-color="${['#3a3a3a','#111','#666','#222','#555','#444'][s]}"/><stop offset=".8" stop-color="#000"/></linearGradient><radialGradient id="${g}r"><stop stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="${g}b" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#fff"/><stop offset=".85" stop-color="#000"/></linearGradient></defs><rect x="-900" y="-300" width="2200" height="1200" fill="url(#${g})"/>${scene}</svg>`;
+}
+const card=i=>`<a class="card" href="#film-${i}"><div class="pic">${F[i].p?`<img src="${F[i].p}" alt="">`:art(i)}<b>${F[i][0]}</b></div><small>${F[i][2]} · ${F[i][4].toLowerCase()}${F[i].mt?" · "+F[i][3]:""}</small></a>`;
+let ids=F.map((f,i)=>i);
+const row=(t,l,c='')=>`<section class="row rv"><h2>${t}</h2><div class="rail ${c}">${l.map(card).join('')}</div></section>`;
+const slide=(i,n)=>`<div class="slide${n?'':' on'}">${art(i,innerWidth<760?'0 0 400 600':'-560 40 1000 500')}<div class="info"><h1>${F[i][0]}</h1><p>${F[i][6]}</p><div><a class="btn" href="#watch-${i}">▶&nbsp; Смотреть</a><a class="btn ghost" href="#film-${i}">Подробнее</a></div></div></div>`;
+function go(n){const s=document.querySelectorAll('.slide');cur=(n+s.length)%s.length;s.forEach((e,i)=>e.classList.toggle('on',i===cur));document.querySelectorAll('[data-s]').forEach((e,i)=>e.classList.toggle('on',i===cur))}
+function list(type){const l=ids.filter(i=>F[i][1]===type&&(!genre||F[i][4]===genre)&&(F[i].join(' ').toLowerCase().includes(query)||F[i].s===query));$('list').innerHTML=l.map(card).join('')||'<p>Ничего не найдено. Измените запрос или жанр.</p>'}
+function page(i){const f=F[i];return `<div class="hero"><div class="slide on">${art(i,innerWidth<760?'0 0 400 600':'-560 40 1000 500')}<div class="info"><h1>${f[0]}</h1><p>${f[2]}, ${f[4].toLowerCase()}, ${f[3]}<br>${f[6]}</p><div><a class="btn" href="#watch-${i}">▶&nbsp; Смотреть</a><button class="btn ghost" data-fav="${i}">${fav.includes(f[0])?'✓ В избранном':'+ В избранное'}</button>${f.tr?`<a class="btn ghost" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${f.tr}">Трейлер</a>`:''}</div><p id="msg" role="status"></p></div></div></div><section class="row"><p>${f.dur?`Длительность: ${f.dur} мин<br>`:''}${f[7]?`Режиссёр: ${f[7]}<br>`:''}${f[8]?`В ролях: ${f[8]}`:''}</p></section>${f[1]==='Сериал'?`<section class="row"><h2>Сезон 1</h2>${[1,2,3,4].map(n=>`<button class="chip" data-play>Серия ${n}</button> `).join('')}</section>`:''}${row('Похожее',ids.filter(n=>n!==i&&(F[n][4]===f[4]||F[n][1]===f[1])))}`}
+const player=i=>!(F[i][9]||SOURCES[srcKey(i)])?`<div class="page"><h1>${F[i][0]}</h1><p style="margin:12px 0 18px">Видео для этого названия нет в вашем хранилище. Добавьте ссылку на ваш файл или поток в SOURCES, и оно начнёт воспроизводиться.</p><a class="btn" href="#film-${i}" style="background:var(--fg);color:var(--bg)">О фильме</a></div>`:`<div class="page"><video id="vid" controls playsinline preload="metadata" src="${F[i][9]||SOURCES[srcKey(i)]}" style="width:100%;max-height:75vh;border-radius:14px;background:#000"></video><p id="msg" role="status"></p><h1 style="margin-top:18px;font-size:28px">${F[i][0]}</h1><p>${F[i][6]}</p><div class="acts" style="margin-top:14px"><a class="btn" href="#film-${i}" style="background:var(--s);color:var(--fg)">О фильме</a><a class="btn" href="#watch-${(i+1)%F.length}" style="background:var(--s);color:var(--fg)">Следующий</a></div></div>`;
+function bind(i){const v=$('vid'),k='pos'+i;let t=0;if(!v)return;
+ v.addEventListener('loadedmetadata',()=>{const p=pos[k]||load(k,0);if(p>5&&p<v.duration-10)v.currentTime=p});
+ v.addEventListener('timeupdate',()=>{if(Date.now()-t>3000){t=Date.now();save(k,v.currentTime);if(me){pos[k]=v.currentTime;fetch('/api/pos',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({k,t:v.currentTime})})}}});
+ v.addEventListener('ended',()=>{save(k,0);if(F[i][1]==='Сериал')location.hash='watch-'+(i+1)%F.length});
+ v.addEventListener('error',()=>{$('msg').textContent='Не удалось загрузить видео. Проверьте интернет и попробуйте ещё раз.'})}
+function render(){
+ const h=location.hash.slice(1)||'home',m=h.match(/^film-(\d+)$/),w=h.match(/^watch-(\d+)$/),v=$('view');
+ $('nav').innerHTML=[['home','Главная','M3 11l9-8 9 8v10H3z'],['films','Фильмы','M3 5h18v14H3zM8 5v14M16 5v14'],['series','Сериалы','M3 8h18v12H3zM8 3l4 5 4-5'],['cinema','Кино','M3 6h18v4a2 2 0 000 4v4H3v-4a2 2 0 000-4z'],['profile','Профиль','M8 8a4 4 0 108 0 4 4 0 10-8 0M4 21c2-8 14-8 16 0']].map(([k,t,d])=>`<a href="#${k}" class="${k===h?'on':''}"><svg class="i" viewBox="0 0 24 24"><path d="${d}"/></svg>${t}</a>`).join('');
+ if(w&&F[w[1]]){v.innerHTML=player(+w[1]);bind(+w[1])}
+ else if(m&&F[m[1]]){v.innerHTML=page(+m[1]);detail(+m[1]);detailKP(+m[1])}
+ else if(h==='films'||h==='series'){
+  const type=h==='films'?'Фильм':'Сериал';
+  v.innerHTML=`<div class="page"><h1>${h==='films'?'Фильмы':'Сериалы'}</h1><input class="search" id="q" type="search" placeholder="Название, актёр, жанр или год" aria-label="Поиск" value=""><div class="chips">${['',...new Set(F.filter(f=>f[1]===type).map(f=>f[4]))].map(g=>`<button class="chip${g===genre?' on':''}" data-g="${g}">${g||'Все'}</button>`).join('')}</div><div class="grid" id="list"></div></div>`;
+  $('q').value=query;$('q').oninput=e=>{query=e.target.value.trim().toLowerCase();list(type);if(kkey()&&query.length>1){clearTimeout(st2);st2=setTimeout(()=>kp('/api/v2.1/films/search-by-keyword?keyword='+encodeURIComponent(query)).then(d=>{(d.films||[]).forEach(x=>addKP(x,query));ids=F.map((f,i)=>i);list(type)}).catch(()=>{}),400)}if(key()&&query.length>1){clearTimeout(st);st=setTimeout(()=>api('/search/multi?query='+encodeURIComponent(query)).then(d=>{d.results.flatMap(x=>x.media_type==='person'?(x.known_for||[]):[x]).forEach(x=>add(x,0,query));ids=F.map((f,i)=>i);list(type)}).catch(()=>{}),400)}};list(type);
+ }
+ else if(h==='cinema')v.innerHTML='<div class="page"><h1>Кино</h1><p>Афишу с сеансами подключим, когда выберем источник расписания.</p></div>';
+ else if(h==='profile'){const l=ids.filter(i=>fav.includes(F[i][0]));v.innerHTML=`<div class="page"><h1>Профиль</h1>${me?`<div class="line"><b>${me}</b><br><br><button class="btn" data-out style="background:var(--fg);color:var(--bg)">Выйти</button></div>`:`<div class="line"><h2>Вход</h2><input class="search" id="em" type="email" placeholder="Почта" autocomplete="username"><br><br><input class="search" id="pw" type="password" placeholder="Пароль от 8 символов" autocomplete="current-password"><br><br><button class="btn" data-auth="login" style="background:var(--fg);color:var(--bg)">Войти</button> <button class="btn" data-auth="register" style="background:var(--s);color:var(--fg)">Регистрация</button></div>`}<p id="msg" role="status">${tmdbErr?'Каталог не загрузился. Проверьте ключи на сервере.':''}</p><br><h2>Избранное</h2><div class="grid">${l.map(card).join('')||'<p>Пока пусто. Откройте фильм и нажмите «+ В избранное».</p>'}</div></div>`}
+ else{cur=0;v.innerHTML=`<div class="hero">${[0,1,2].map(slide).join('')}<div class="bars">${[0,1,2].map(n=>`<button data-s="${n}" class="${n?'':'on'}" aria-label="Баннер ${n+1}"><i></i></button>`).join('')}</div></div>`+(key()||kkey()?'':'<section class="row"><p>Каталог не подключён: задайте KP_API_KEY или TMDB_API_KEY на сервере (см. README).</p><br><a class="btn" href="#profile" style="background:var(--fg);color:var(--bg)">Войти</a></section>')+row('Смотреть бесплатно',ids.filter(i=>!F[i].mt))+['kp1|Популярное на Кинопоиске','kps|Популярные сериалы Кинопоиска','kp2|Топ-250 фильмов','tt|Сериалы в тренде','pt|Популярные сериалы','rt|Лучшие сериалы','tm|Фильмы в тренде','pm|Популярные фильмы','up|Скоро выйдет'].map(r=>{const[k,t]=r.split('|'),l=ids.filter(i=>(F[i].c||[]).includes(k));return l.length?row(t,l):''}).join('')}
+ const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('in')));
+ v.querySelectorAll('.rv').forEach(e=>io.observe(e));
+ v.animate?.([{opacity:0},{opacity:1}],500);
+ scroll_();
+}
+function scroll_(){const h=location.hash.slice(1)||'home';document.body.classList.toggle('over',(h==='home'||h.startsWith('film-'))&&scrollY<40)}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if('themeBtn' in d){const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';save('theme',r.dataset.theme)}
+ if(d.s)go(+d.s);
+ if('g' in d){genre=d.g;render()}
+ if('t' in d)b.classList.toggle('on');
+ if(d.auth)fetch('/api/'+d.auth,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('em').value.trim(),password:$('pw').value})}).then(r=>r.ok?loadMe():r.json().then(e=>{$('msg').textContent=typeof e.detail==='string'?e.detail:'Проверьте почту и пароль.'})).catch(()=>{$('msg').textContent='Нет связи с сервером.'});
+ if('out' in d)fetch('/api/logout',{method:'POST'}).then(()=>{me='';fav=[];pos={};render()});
+ if('play' in d){const m=$('msg');if(m){m.textContent='Видео и плеер подключим на следующем этапе.';m.scrollIntoView({block:'nearest'})}}
+ if(d.fav){const n=F[d.fav][0];fav=fav.includes(n)?fav.filter(x=>x!==n):[...fav,n];save('fav',fav);if(me)fetch('/api/fav',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(fav)});b.textContent=fav.includes(n)?'✓ В избранном':'+ В избранное'}
+});
+document.addEventListener('animationend',e=>{if(e.animationName==='fill')go(cur+1)});
+addEventListener('scroll',scroll_);
+addEventListener('hashchange',()=>{genre=query='';scrollTo(0,0);render()});
+const G={28:'Боевик',12:'Приключения',16:'Мультфильм',35:'Комедия',80:'Криминал',99:'Документальный',18:'Драма',10751:'Семейный',14:'Фэнтези',36:'История',27:'Ужасы',10402:'Музыка',9648:'Детектив',10749:'Мелодрама',878:'Фантастика',53:'Триллер',10752:'Военный',37:'Вестерн',10759:'Боевик',10765:'Фантастика',10768:'Политика',10762:'Детям'};
+const SOURCES={}; // TMDB id -> ссылка на ваше видео (mp4 или m3u8), например {550:'https://ваш-сервер/film.mp4'}
+let tmdbErr=false,st;
+let CFG={},me='',pos={};
+const key=()=>CFG.tmdb;
+const api=p=>fetch('/api/tmdb'+p).then(r=>{if(!r.ok)throw 0;return r.json()});
+function add(x,mt,s,c){mt=x.media_type||mt;if(mt!=='movie'&&mt!=='tv')return;const ex=F.find(f=>f.tid===x.id&&f.mt===mt);if(ex){if(s)ex.s=s;if(c)ex.c.push(c);return}
+ const f=[x.title||x.name,mt==='tv'?'Сериал':'Фильм',+(x.release_date||x.first_air_date||'').slice(0,4)||'',x.vote_average?'★ '+x.vote_average.toFixed(1):'',G[(x.genre_ids||[])[0]]||'Кино',F.length%6,x.overview||'Описание пока не добавлено.','','','',x.original_title||x.original_name||''];
+ f.tid=x.id;f.mt=mt;f.s=s;f.c=c?[c]:[];if(x.poster_path)f.p='https://image.tmdb.org/t/p/w342'+x.poster_path;F.push(f)}
+function sync(){ids=F.map((f,i)=>i);if(!/^#watch/.test(location.hash))render()}
+const EP=[['/trending/movie/week','movie','tm'],['/trending/tv/week','tv','tt'],['/tv/popular','tv','pt'],['/tv/top_rated','tv','rt'],['/movie/popular','movie','pm'],['/movie/upcoming','movie','up']];
+function loadTMDB(){if(!key())return;Promise.all(EP.map(e=>api(e[0]).then(d=>d.results.forEach(x=>add(x,e[1],0,e[2]))))).then(sync).catch(()=>{tmdbErr=true;sync()})}
+function detail(i){const f=F[i];if(!f.tid||f.d||!key())return;f.d=1;api(`/${f.mt}/${f.tid}?append_to_response=credits,videos`).then(d=>{f[7]=((d.credits.crew||[]).find(c=>c.job==='Director')||(d.created_by||[])[0]||{}).name||'';f[8]=(d.credits.cast||[]).slice(0,6).map(c=>c.name).join(', ');f.dur=d.runtime||(d.episode_run_time||[])[0]||'';f.tr=((d.videos.results||[]).find(v=>v.site==='YouTube'&&v.type==='Trailer')||{}).key;if(location.hash==='#film-'+i)render()}).catch(()=>{})}
+let st2;
+const kkey=()=>CFG.kp;
+const kp=p=>fetch('/api/kp'+p).then(r=>{if(!r.ok)throw 0;return r.json()});
+const KPE=[['/api/v2.2/films/top?type=TOP_100_POPULAR_FILMS','kp1'],['/api/v2.2/films/top?type=TOP_250_BEST_FILMS','kp2'],['/api/v2.2/films?type=TV_SERIES&order=NUM_VOTE','kps']];
+function addKP(x,s,c){const id=x.filmId||x.kinopoiskId,ex=F.find(f=>f.kid===id);if(ex){if(s)ex.s=s;if(c)ex.c.push(c);return}
+ const g=((x.genres||[])[0]||{}).genre||'кино',r=+(x.rating||x.ratingKinopoisk),t=/SERIES|SHOW/.test(x.type||'');
+ const f=[x.nameRu||x.nameEn||x.nameOriginal||'Без названия',t?'Сериал':'Фильм',+x.year||'',r?'★ '+r.toFixed(1):'',g[0].toUpperCase()+g.slice(1),F.length%6,x.description||'','','','',x.nameEn||x.nameOriginal||''];
+ f.kid=id;f.mt='kp';f.s=s;f.c=c?[c]:[];if(x.posterUrlPreview)f.p=x.posterUrlPreview;F.push(f)}
+function loadKP(){if(!kkey())return;Promise.allSettled(KPE.map(e=>kp(e[0]).then(d=>(d.films||d.items||[]).forEach(x=>addKP(x,0,e[1]))))).then(r=>{if(r.every(x=>x.status==='rejected'))tmdbErr=true;sync()})}
+function detailKP(i){const f=F[i];if(!f.kid||f.d||!kkey())return;f.d=1;
+ Promise.allSettled([kp('/api/v2.2/films/'+f.kid),kp('/api/v2.2/films/'+f.kid+'/videos'),kp('/api/v1/staff?filmId='+f.kid)]).then(([a,v,p])=>{
+  if(a.value){f[6]=a.value.description||a.value.shortDescription||f[6];f.dur=a.value.filmLength||''}
+  if(v.value){const y=(v.value.items||[]).find(t=>t.site==='YOUTUBE');if(y)f.tr=(y.url.split('v=')[1]||'').split('&')[0]}
+  if(p.value){const n=q=>p.value.filter(z=>z.professionKey===q).map(z=>z.nameRu||z.nameEn);f[7]=n('DIRECTOR').slice(0,2).join(', ');f[8]=n('ACTOR').slice(0,6).join(', ')}
+  if(location.hash==='#film-'+i)render()})}
+const srcKey=i=>F[i].kid?'kp-'+F[i].kid:'tmdb-'+F[i].tid;
+const loadSources=()=>fetch('/api/sources').then(r=>r.json()).then(o=>Object.assign(SOURCES,o)).catch(()=>{});
+function loadMe(){fetch('/api/me').then(r=>r.ok?r.json():null).then(u=>{if(u){me=u.email;fav=u.fav;pos=u.pos}render()}).catch(()=>{})}
+render();loadSources();loadMe();
+fetch('/api/config').then(r=>r.json()).then(c=>{CFG=c;loadTMDB();loadKP();render()}).catch(()=>{});
+</script>
+</body>
+</html>
