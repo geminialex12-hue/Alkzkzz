@@ -10,7 +10,7 @@ from pydantic import BaseModel
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 load_dotenv(ROOT / ".env")
-SECRET = os.getenv("SECRET_KEY", "")
+SECRET = os.getenv("SECRET_KEY", "e25c7b8b-bd93-4a67-98f3-847aaaee7a20")
 KP_KEY, TMDB_KEY = os.getenv("KP_API_KEY", ""), os.getenv("TMDB_API_KEY", "")
 SECURE = os.getenv("COOKIE_SECURE", "0") == "1"
 if len(SECRET) < 32:
